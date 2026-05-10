@@ -8,6 +8,7 @@ import chokidar from 'chokidar';
 import OpenAI from 'openai';
 import { Octokit } from 'octokit';
 import dotenv from 'dotenv';
+import { execSync } from 'child_process';
 
 dotenv.config();
 
@@ -18,6 +19,7 @@ app.use(cors());
 app.use(express.json());
 
 const WORKFLOW_PATH = path.resolve('../../WORKFLOW.md');
+const ROOT_PATH = path.resolve('../../');
 let config = {};
 let promptTemplate = '';
 
@@ -144,6 +146,23 @@ class Orchestrator {
     return prompt;
   }
 
+  executeCommand(command, run) {
+    run.logs.push(`Executing: ${command}`);
+    try {
+      const output = execSync(command, { 
+        cwd: ROOT_PATH,
+        encoding: 'utf8', 
+        stdio: 'pipe' 
+      });
+      run.logs.push(`Output success.`);
+      return output;
+    } catch (err) {
+      const errorMsg = err.stderr || err.stdout || err.message;
+      run.logs.push(`Error executing command: ${errorMsg}`);
+      throw new Error(errorMsg);
+    }
+  }
+
   async runAgent(issue) {
     console.log(`Running agent for: ${issue.identifier}`);
     issue.state = 'Running';
@@ -164,6 +183,10 @@ class Orchestrator {
         baseURL: config.runtime?.api?.base_url
       });
 
+      const branchName = `issue-${issue.number}`;
+      run.logs.push(`Creating branch: ${branchName}`);
+      this.executeCommand(`git checkout -b ${branchName}`, run);
+
       const prompt = this.renderPrompt(issue);
       run.logs.push(`Prompt rendered successfully.`);
       run.logs.push(`Calling API (${config.runtime?.api?.model})...`);
@@ -173,9 +196,62 @@ class Orchestrator {
         messages: [{ role: 'user', content: prompt }],
       });
 
-      const content = response.choices[0]?.message?.content || 'No response from agent.';
-      run.logs.push('--- AGENT RESPONSE ---');
-      run.logs.push(content);
+      let content = response.choices[0]?.message?.content || '';
+      // Support reasoning_content if it exists
+      if (!content && response.choices[0]?.message?.reasoning_content) {
+        content = response.choices[0]?.message?.reasoning_content;
+      }
+      
+      if (!content) throw new Error('No response from agent.');
+
+      run.logs.push('--- AGENT RESPONSE RECEIVED ---');
+      
+      // Parse sections
+      const plan = content.match(/<plan>([\s\S]*?)<\/plan>/)?.[1]?.trim();
+      const implementation = content.match(/<implementation>([\s\S]*?)<\/implementation>/)?.[1]?.trim();
+      const prDescription = content.match(/<pr_description>([\s\S]*?)<\/pr_description>/)?.[1]?.trim();
+
+      if (plan) {
+        run.logs.push('Plan identified.');
+        run.logs.push(plan);
+      }
+
+      if (implementation) {
+        run.logs.push('Processing implementation...');
+        const fileBlocks = implementation.split('---');
+        for (const block of fileBlocks) {
+          const fileMatch = block.match(/FILE:\s*(.+)/);
+          const contentMatch = block.match(/CONTENT:([\s\S]*)/);
+          if (fileMatch && contentMatch) {
+            const filePath = path.resolve(ROOT_PATH, fileMatch[1].trim());
+            const fileContent = contentMatch[1].trim();
+            run.logs.push(`Writing to file: ${fileMatch[1].trim()}`);
+            fs.mkdirSync(path.dirname(filePath), { recursive: true });
+            fs.writeFileSync(filePath, fileContent);
+          }
+        }
+      }
+
+      run.logs.push('Committing changes...');
+      this.executeCommand(`git add .`, run);
+      this.executeCommand(`git commit -m "Resolve ${issue.identifier}: ${issue.title}"`, run);
+      
+      const { owner, repo, token } = config.runtime?.github || {};
+      const pushUrl = `https://x-access-token:${token}@github.com/${owner}/${repo}.git`;
+      this.executeCommand(`git push ${pushUrl} ${branchName}`, run);
+
+      run.logs.push('Creating Pull Request...');
+      const octokit = this.getOctokit();
+      const { data: pr } = await octokit.rest.pulls.create({
+        owner,
+        repo,
+        title: `Resolve ${issue.identifier}: ${issue.title}`,
+        head: branchName,
+        base: 'main',
+        body: prDescription || `Automated resolution for ${issue.identifier}.\n\nPlan:\n${plan}`
+      });
+
+      run.logs.push(`PR created: ${pr.html_url}`);
       
       issue.state = 'Succeeded';
       run.status = 'Succeeded';
@@ -185,6 +261,15 @@ class Orchestrator {
       issue.state = 'Failed';
       run.status = 'Failed';
       run.logs.push(`Error: ${err.message}`);
+      
+      // Cleanup branch if failed
+      try {
+        const branchName = `issue-${issue.number}`;
+        this.executeCommand(`git checkout master`, { logs: [] });
+        this.executeCommand(`git branch -D ${branchName}`, { logs: [] });
+      } catch (cleanupErr) {
+        // Ignore cleanup errors
+      }
     }
   }
 }
