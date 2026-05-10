@@ -17,6 +17,7 @@ pnpm-debug.log*
 # Environment variables
 .env
 *.local
+WORKFLOW.md
 
 # Editor / OS
 .vscode/
