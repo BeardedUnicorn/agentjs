@@ -2,67 +2,76 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <!-- CRITICAL FOR RESPONSIVENESS -->
+    <!-- Essential for responsiveness -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Responsive UI Redesign</title>
-    <link rel="stylesheet" href="css/style.css">
+    <title>Responsive Redesign - Agent Solution</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- Using Google Fonts for better typography (Example) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
-<header class="site-header">
-    <h1>Responsive Design Agency</h1>
-    <nav>
-        <ul>
-            <li><a href="#">Home</a></li>
-            <li><a href="#">Services</a></li>
-            <li><a href="#">Portfolio</a></li>
-            <li><a href="#">Contact</a></li>
-        </ul>
-    </nav>
-</header>
+    <!-- 1. Header and Navigation -->
+    <header class="main-header">
+        <div class="container header-content">
+            <h1 class="logo">Agency</h1>
+            <nav>
+                <ul>
+                    <li><a href="#services">Services</a></li>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#about">About Us</a></li>
+                    <li><button class="btn btn-primary">Contact</button></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
 
-<div class="container">
-    <!-- Main Content Area -->
-    <main class="content-area">
-        <h2>Welcome to Our Responsive Layout</h2>
-        <p>This layout uses modern CSS Grid and a Mobile-First approach, ensuring optimal viewing on any device size. We prioritize readability and accessibility across all breakpoints.</p>
-
-        <section class="card-grid">
-            <div class="card">
-                <h3>Feature 1</h3>
-                <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Quasquam facilis vitae quibusdam accusamus?</p>
-            </div>
-            <div class="card">
-                <h3>Feature 2</h3>
-                <p>Aliquam iste rerum aut autem quam ad nihil esse.</p>
-            </div>
-            <div class="card">
-                <h3>Feature 3</h3>
-                <p>Explicabo aperiam magni quidem iusto vitae dignissimos totam?</p>
+    <!-- 2. Hero Section -->
+    <main>
+        <section id="hero" class="hero-section container">
+            <div class="hero-text">
+                <h2>Modern & Responsive Web Solutions</h2>
+                <p>We build beautiful, high-performance websites optimized for every device and user experience.</p>
+                <a href="#services" class="btn btn-cta">View Our Work</a>
             </div>
         </section>
 
-        <article>
-            <h3>Best Practices Implemented</h3>
-            <p>The structure uses semantic HTML (<code>&lt;main&gt;</code>, <code>&lt;header&gt;</code>, etc.). The design scales gracefully from single column on mobile to multi-column grids on desktop. All spacing is managed by flexible units.</p>
-        </article>
+        <!-- 3. Services/Features Grid -->
+        <section id="services" class="container content-grid section-padding">
+            <h3>Our Core Expertise</h3>
+            <div class="card-grid">
+                <article class="card">
+                    <h4>Responsive Design</h4>
+                    <p>Fluid layouts that look perfect on phones, tablets, and desktops using Grid and Flexbox.</p>
+                </article>
+                <article class="card">
+                    <h4>Modern Frontend Stack</h4>
+                    <p>Built with best practices in mind (HTML5/CSS3) for optimal performance and maintainability.</p>
+                </article>
+                <article class="card">
+                    <h4>Accessibility First</h4>
+                    <p>Ensuring all users, including those using assistive technologies, have a seamless experience.</p>
+                </article>
+            </div>
+        </section>
+
+         <!-- 4. Call to Action Section -->
+        <section id="contact" class="container section-padding contact-cta">
+             <h2>Ready to Build Your Next Project?</h2>
+             <p>Let's discuss how responsive design can elevate your brand.</p>
+             <button class="btn btn-secondary large-btn">Get a Free Quote</button>
+        </section>
 
     </main>
 
-    <!-- Sidebar Area -->
-    <aside class="sidebar">
-        <h3>Quick Info</h3>
-        <ul>
-            <li>Contact us today!</li>
-            <li>Support Line: 555-1234</li>
-            <li>Read our latest blog post.</li>
-        </ul>
-    </aside>
-</div>
-
-<footer class="site-footer">
-    &copy; 2023 Responsive Agency. All rights reserved.
-</footer>
+    <!-- 5. Footer -->
+    <footer>
+        <div class="container footer-content">
+            <p>&copy; 2023 Autonomous Agent Agency. All rights reserved.</p>
+        </div>
+    </footer>
 
 </body>
 </html>
+
+separated by a '

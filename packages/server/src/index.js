@@ -218,17 +218,36 @@ class Orchestrator {
 
       if (implementation) {
         run.logs.push('Processing implementation...');
-        const fileBlocks = implementation.split('---');
-        for (const block of fileBlocks) {
-          const fileMatch = block.match(/FILE:\s*(.+)/);
-          const contentMatch = block.match(/CONTENT:([\s\S]*)/);
-          if (fileMatch && contentMatch) {
-            const filePath = path.resolve(ROOT_PATH, fileMatch[1].trim());
-            const fileContent = contentMatch[1].trim();
-            run.logs.push(`Writing to file: ${fileMatch[1].trim()}`);
+        
+        // Robust regex to find file blocks: FILE: <path> CONTENT: <content>
+        // It stops at the next FILE: marker, the end of the implementation block, or a --- separator.
+        const fileBlockRegex = /FILE:\s*([^\s\n]+)[\s\n]*CONTENT:([\s\S]*?)(?=\s*FILE:|$|---)/g;
+        let match;
+        let found = false;
+
+        while ((match = fileBlockRegex.exec(implementation)) !== null) {
+          found = true;
+          const fileName = match[1].trim();
+          let fileContent = match[2].trim();
+
+          // Handle the optional | or > often used by YAML-style responses if present
+          if (fileContent.startsWith('|') || fileContent.startsWith('>')) {
+            fileContent = fileContent.substring(1).trim();
+          }
+
+          const filePath = path.resolve(ROOT_PATH, fileName);
+          run.logs.push(`Writing to file: ${fileName}`);
+          
+          try {
             fs.mkdirSync(path.dirname(filePath), { recursive: true });
             fs.writeFileSync(filePath, fileContent);
+          } catch (err) {
+            run.logs.push(`Failed to write ${fileName}: ${err.message}`);
           }
+        }
+
+        if (!found) {
+          run.logs.push('No valid file blocks found in implementation.');
         }
       }
 

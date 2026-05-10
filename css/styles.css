@@ -1,0 +1,273 @@
+/* ================================== */
+/* 1. Base Reset & Variables (Best Practice) */
+/* ================================== */
+
+:root {
+    /* Colors */
+    --primary-color: #007bff;
+    --secondary-color: #6c757d;
+    --accent-color: #28a745;
+    --text-color: #333;
+    --light-bg: #f8f9fa;
+    --dark-bg: #343a40;
+    /* Spacing */
+    --container-width: 1140px; /* Max width for content center */
+    --padding-section: 60px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box; /* Critical for responsive design */
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    color: var(--text-color);
+    background-color: white;
+}
+
+/* Utility Classes & Containers */
+.container {
+    width: 90%; /* Mobile default (full width minus padding) */
+    max-width: var(--container-width); /* Limits content size on very large screens */
+    margin: 0 auto;
+}
+
+.section-padding {
+    padding: var(--padding-section) 0;
+}
+
+
+/* ================================== */
+/* 2. Header and Navigation (Flexbox for Alignment) */
+/* ================================== */
+
+.main-header {
+    background-color: white;
+    border-bottom: 1px solid #eee;
+    padding: 15px 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between; /* Pushes logo to left, nav to right */
+    align-items: center;
+    /* Gap management for smaller screens */
+    gap: 20px; 
+}
+
+.logo {
+    font-size: 1.8rem;
+    color: var(--primary-color);
+    margin: 0;
+}
+
+nav ul {
+    display: flex; /* Use Flexbox for horizontal menu alignment */
+    list-style: none;
+    align-items: center;
+}
+
+nav li a {
+    text-decoration: none;
+    color: var(--text-color);
+    margin-right: 20px;
+    padding: 5px 10px;
+    transition: color 0.3s;
+}
+
+nav li a:hover {
+    color: var(--primary-color);
+}
+
+
+/* ================================== */
+/* 3. Typography and Buttons */
+/* ================================== */
+h2, h3 {
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.btn {
+    display: inline-block;
+    padding: 10px 25px;
+    border-radius: 5px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s;
+}
+
+/* Primary button (CTA) */
+.btn-primary {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+}
+
+/* Secondary/Accent buttons */
+.btn-cta {
+    background-color: var(--accent-color);
+    color: white;
+    padding: 12px 30px;
+    margin-top: 20px;
+    font-size: 1rem;
+}
+
+/* Generic button styles */
+.btn-secondary {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 15px 40px; /* Larger CTA style */
+    font-size: 1.1rem;
+}
+
+/* ================================== */
+/* 4. Hero Section Layout (Mobile First) */
+/* ================================== */
+
+.hero-section {
+    padding: 80px 20px;
+    text-align: center;
+    background-color: var(--light-bg);
+}
+
+.hero-text h2 {
+    font-size: 2.5rem; /* Scaled down for mobile */
+    margin-bottom: 15px;
+}
+
+.hero-text p {
+    max-width: 700px;
+    margin: 10px auto 20px auto;
+    font-size: 1.1rem;
+}
+
+
+/* ================================== */
+/* 5. Services Grid (Responsive Grid Implementation) */
+/* ================================== */
+
+.content-grid {
+    text-align: center;
+}
+.content-grid h3 {
+    font-size: 2rem;
+    margin-bottom: 40px;
+}
+
+.card-grid {
+    display: grid;
+    /* Mobile default: single column layout */
+    grid-template-columns: 1fr; 
+    gap: 30px; /* Space between cards */
+    padding-top: 20px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #ddd;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.card h4 {
+    color: var(--primary-color);
+    margin-bottom: 10px;
+}
+
+
+/* ================================== */
+/* 6. Call to Action Section (Simple Layout) */
+/* ================================== */
+
+.contact-cta {
+    text-align: center;
+    background-color: var(--primary-color);
+    color: white;
+    padding: 70px 20px;
+}
+
+.contact-cta h2, .contact-cta p {
+    color: white;
+}
+
+
+/* ================================== */
+/* 7. Footer */
+/* ================================== */
+footer {
+    background-color: var(--dark-bg);
+    color: #ccc;
+    padding: 30px 0;
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+
+/* ================================== */
+/* ========================================= */
+/*           RESPONSIVENESS BREAKPOINTS       */
+/* ========================================= */
+
+/* Tablet Layout (Min width 768px) */
+@media screen and (min-width: 768px) {
+    
+    /* Header Adjustments: Show more menu items */
+    .header-content {
+        flex-wrap: wrap; /* Allow elements to wrap if space is tight */
+        justify-content: flex-start; 
+    }
+     /* Increase logo size slightly on tablet */
+    .logo {
+        font-size: 2rem;
+    }
+
+    /* Grid Adjustments: Two columns for services cards */
+    .card-grid {
+        grid-template-columns: repeat(2, 1fr); /* 2 equal columns */
+    }
+    
+     /* Hero Text Size Increase */
+    .hero-text h2 {
+        font-size: 3.5rem;
+    }
+
+    /* Card padding adjustment for better visual flow */
+    .card {
+         padding: 40px;
+    }
+}
+
+
+/* Desktop Layout (Min width 1024px) */
+@media screen and (min-width: 1024px) {
+    
+     /* Grid Adjustments: Three columns for services cards */
+    .card-grid {
+        grid-template-columns: repeat(3, 1fr); /* 3 equal columns */
+    }
+
+    /* Header Adjustments: More space utilization */
+    nav ul {
+         gap: 20px;
+    }
+    
+    /* Hero text size maximum on large screens */
+    .hero-text h2 {
+        font-size: 4.5rem;
+    }
+
+    /* Increased section padding for larger displays */
+     .section-padding {
+         padding: 100px 0;
+    }
+}
