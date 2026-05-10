@@ -185,7 +185,7 @@ class Orchestrator {
 
       const branchName = `issue-${issue.number}`;
       run.logs.push(`Creating branch: ${branchName}`);
-      this.executeCommand(`git checkout -b ${branchName}`, run);
+      this.executeCommand(`git checkout -B ${branchName}`, run);
 
       const prompt = this.renderPrompt(issue);
       run.logs.push(`Prompt rendered successfully.`);
