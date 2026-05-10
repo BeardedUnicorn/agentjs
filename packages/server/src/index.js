@@ -247,7 +247,7 @@ class Orchestrator {
         repo,
         title: `Resolve ${issue.identifier}: ${issue.title}`,
         head: branchName,
-        base: 'main',
+        base: 'master',
         body: prDescription || `Automated resolution for ${issue.identifier}.\n\nPlan:\n${plan}`
       });
 
